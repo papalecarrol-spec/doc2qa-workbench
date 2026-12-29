@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doc2QA 工作台 · 双语技术文档结构化问答与检索评测</title>
+<style>
+  :root {
+    --navy: #1a365d;
+    --navy-dark: #0f2544;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dbe3ee;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, #234e84 100%);
+    color: #fff;
+    padding: 18px 24px 0 24px;
+    box-shadow: 0 2px 10px rgba(15, 37, 68, 0.16);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+  }
+  .brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+  }
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+  }
+  .brand p {
+    font-size: 13px;
+    color: #dbeafe;
+  }
+  .disclaimer-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #f8fafc;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--navy);
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 24px 36px 24px;
+  }
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Search Panel */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .search-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--navy-dark);
+  }
+  .btn-outline {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: var(--text);
+  }
+  .btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+  .btn-blue {
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn-blue:hover {
+    background: #1d4ed8;
+  }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .chips-label {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .chip {
+    background: var(--blue-soft);
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .chip:hover {
+    background: #dbeafe;
+  }
+
+  /* Compare Grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .compare-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .result-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-head.raw {
+    background: #fef2f2;
+    border-bottom-color: #fecaca;
+  }
+  .result-head.qa {
+    background: #f0fdf4;
+    border-bottom-color: #bbf7d0;
+  }
+  .result-head h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .result-head.raw h3 {
+    color: #991b1b;
+  }
+  .result-head.qa h3 {
+    color: #166534;
+  }
+  .result-body {
+    padding: 14px 16px;
+    flex: 1;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-green { background: var(--green-soft); color: var(--green); }
+  .tag-red { background: var(--red-soft); color: var(--red); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-blue { background: var(--blue-soft); color: #1e40af; }
+  .tag-slate { background: #f1f5f9; color: #334155; }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .alert-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .alert-box.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .alert-box.ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .chunk-text {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 12.8px;
+    color: #334155;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    white-space: pre-wrap;
+    margin-bottom: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .answer-block {
+    background: #f8fafc;
+    border-left: 3px solid var(--navy);
+    border-radius: 0 7px 7px 0;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .answer-block .lang-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .answer-block.en {
+    border-left-color: var(--blue);
+  }
+  .answer-block.en .lang-label {
+    color: var(--blue);
+  }
+  .reason-line {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+  }
+
+  /* Runner-up Mini List */
+  .sub-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 12px 0 6px 0;
+  }
+  .mini-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 12.2px;
+    background: #fff;
+    gap: 8px;
+  }
+
+  /* Toolbar & Table */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .select-input {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+  }
+  th {
+    background: #f1f5f9;
+    color: var(--navy);
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:hover td {
+    background: #f8fafc;
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.navy { color: var(--navy); }
+  .kpi-sub {
+    font-size: 11.8px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Progress Bars */
+  .bar-compare {
+    display: grid;
+    grid-template-columns: 150px 1fr 70px;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .bar-track {
+    height: 16px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal h3 {
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .form-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .form-field textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 16px 26px 16px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--navy-dark);
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 60;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <h1>Doc2QA · 双语技术文档结构化问答与检索评测工作台</h1>
+        <p>面向海外硬件售后场景：直观对比「原始长文档粗切分」与「结构化双语 QA 知识库」的检索精度差异</p>
+      </div>
+      <div class="disclaimer-badge">脱敏模拟数据演示 · NovaSafe 系列智能消防网关（非真实企业保密资料）</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="compare">1. 检索对比实验室</button>
+      <button class="tab-btn" data-tab="kb">2. 结构化知识库维护与导出</button>
+      <button class="tab-btn" data-tab="eval">3. 12 题自动化评测看板</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: Compare Lab -->
+  <section id="tab-compare" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>输入海外客户或代理商的中/英文提问，实时对比两种知识底座的召回结果</span>
+        <span class="tag tag-blue">零依赖纯前端 · 可离线演示</span>
+      </div>
+      <div class="search-bar">
+        <input id="queryInput" class="search-input" type="text" value="NS-201B 供电电压是多少？" placeholder="输入中文或英文问题，例如：NS-201B wiring voltage / 烟感误报怎么排查" />
+        <button id="searchBtn" class="btn btn-primary">对比检索</button>
+      </div>
+      <div class="chips-row">
+        <span class="chips-label">典型示例：</span>
+        <button class="chip" data-q="NS-201B 供电电压是多少？">NS-201B 供电电压是多少？</button>
+        <button class="chip" data-q="NS-201A wiring voltage">NS-201A wiring voltage</button>
+        <button class="chip" data-q="NS-201B 料号是多少">NS-201B 料号是多少</button>
+        <button class="chip" data-q="how to reset alarm relay on NS-300Pro">NS-300Pro reset relay</button>
+        <button class="chip" data-q="烟感误报怎么排查">烟感误报怎么排查</button>
+        <button class="chip" data-q="NS-300Pro RS485 offline troubleshooting">NS-300Pro RS485 offline</button>
+      </div>
+    </div>
+
+    <div class="compare-grid">
+      <div class="result-card">
+        <div class="result-head raw">
+          <h3>原始手册粗切分检索（基线方案）</h3>
+          <span id="rawBadge" class="tag tag-slate">等待检索</span>
+        </div>
+        <div id="rawBody" class="result-body"></div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-head qa">
+          <h3>结构化双语 QA 知识库检索（优化方案）</h3>
+          <span id="qaBadge" class="tag tag-green">等待检索</span>
+        </div>
+        <div id="qaBody" class="result-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Knowledge Base -->
+  <section id="tab-kb" class="tab-panel">
+    <div class="card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="modelFilter" class="select-input">
+            <option value="ALL">全部型号</option>
+            <option value="NS-201A">NS-201A（家用烟感网关）</option>
+            <option value="NS-201B">NS-201B（商用 RS485 网关）</option>
+            <option value="NS-300Pro">NS-300Pro（工业双回路控制器）</option>
+          </select>
+          <input id="kbSearch" class="select-input" style="min-width:220px;" type="text" placeholder="按料号 / 关键词筛选..." />
+          <span id="kbCount" class="tag tag-blue">共 12 条</span>
+        </div>
+        <div class="toolbar-group">
+          <button id="addQaBtn" class="btn btn-primary btn-sm">+ 新增 QA 条目</button>
+          <button id="exportMdBtn" class="btn btn-outline btn-sm">导出双语 Markdown FAQ</button>
+          <button id="exportJsonBtn" class="btn btn-blue btn-sm">导出 JSON 知识库</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">编号</th>
+              <th style="width:128px;">型号 / 料号</th>
+              <th style="width:86px;">分类</th>
+              <th style="width:240px;">中英标准问法</th>
+              <th>双语参考答案（摘录）</th>
+              <th style="width:92px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="kbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Eval Dashboard -->
+  <section id="tab-eval" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">评测集样本数</div>
+        <div id="kpiTotal" class="kpi-val navy">12</div>
+        <div class="kpi-sub">覆盖中英双语、三款近似型号与排障场景</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">原始粗切分 Top-1 命中率</div>
+        <div id="kpiRawAcc" class="kpi-val red">--</div>
+        <div id="kpiRawSub" class="kpi-sub">计算中...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">结构化 QA Top-1 命中率</div>
+        <div id="kpiQaAcc" class="kpi-val green">--</div>
+        <div id="kpiQaSub" class="kpi-sub">计算中...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">跨型号混淆错误减少</div>
+        <div id="kpiMismatch" class="kpi-val navy">--</div>
+        <div id="kpiMismatchSub" class="kpi-sub">对比基线方案的型号张冠李戴问题</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>命中率直观对比（实时基于当前知识库重新计算）</span>
+        <button id="rerunEvalBtn" class="btn btn-outline btn-sm">重新运行 12 题评测</button>
+      </div>
+      <div class="bar-compare">
+        <span>原始手册粗切分</span>
+        <div class="bar-track"><div id="rawBar" class="bar-fill" style="width:0%; background:#dc2626;"></div></div>
+        <strong id="rawBarText" style="color:#b91c1c; text-align:right;">0%</strong>
+      </div>
+      <div class="bar-compare" style="margin-bottom:0;">
+        <span>结构化双语 QA 库</span>
+        <div class="bar-track"><div id="qaBar" class="bar-fill" style="width:0%; background:#16a34a;"></div></div>
+        <strong id="qaBarText" style="color:#15803d; text-align:right;">0%</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>12 组中英双语评测题明细诊断</span>
+        <span class="small-muted" style="font-size:12px; color:var(--muted); font-weight:400;">点击任意行的「去对比页复现」可查看召回原文与打分依据</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:46px;">#</th>
+              <th style="width:230px;">测试提问（中/英混合）</th>
+              <th style="width:128px;">期望型号 / 条目</th>
+              <th style="width:210px;">原始粗切分结果</th>
+              <th style="width:190px;">结构化 QA 结果</th>
+              <th style="width:110px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="evalTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  作者：臧荣刚（南昌大学 2027 届英语主修 × 计算机辅修）｜ 工具链：Google Antigravity + Gemini 3 Pro + DeepSeek 协同设计 ｜ 全部产品数据均为脱敏模拟示例
+</footer>
+
+<!-- Edit / Add Modal -->
+<div id="qaModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">新增 QA 条目</h3>
+    <input type="hidden" id="editId" />
+    <div class="form-grid">
+      <div class="form-field">
+        <label>型号（Model）</label>
+        <select id="fModel">
+          <option value="NS-201A">NS-201A</option>
+          <option value="NS-201B">NS-201B</option>
+          <option value="NS-300Pro">NS-300Pro</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>料号（Part No.）</label>
+        <input id="fPartNo" type="text" placeholder="例如：PN-201B-02" />
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>分类</label>
+        <select id="fCategory">
+          <option value="规格参数">规格参数</option>
+          <option value="接线供电">接线供电</option>
+          <option value="料号选型">料号选型</option>
+          <option value="故障排查">故障排查</option>
+          <option value="操作维护">操作维护</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>出处引用</label>
+        <input id="fSource" type="text" placeholder="例如：Manual v2.1 §3.2" />
+      </div>
+    </div>
+    <div class="form-field">
+      <label>中文标准问法</label>
+      <input id="fZhQ" type="text" placeholder="请输入清晰的中文问题" />
+    </div>
+    <div class="form-field">
+      <label>英文标准问法</label>
+      <input id="fEnQ" type="text" placeholder="Enter English canonical question" />
+    </div>
+    <div class="form-field">
+      <label>同义词 / 常见口语关键词（用英文逗号分隔）</label>
+      <input id="fSynonyms" type="text" placeholder="例如：供电,电压,power,wiring,voltage" />
+    </div>
+    <div class="form-field">
+      <label>中文标准答案</label>
+      <textarea id="fZhA"></textarea>
+    </div>
+    <div class="form-field">
+      <label>英文标准答案</label>
+      <textarea id="fEnA"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button id="cancelModalBtn" class="btn btn-outline">取消</button>
+      <button id="saveQaBtn" class="btn btn-primary">保存并刷新评测</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">已保存</div>
+
+<script>
+// 1. 模拟原始双语长手册粗切分片段（机械按页/字数切分，跨型号参数表粘连，无独立 QA 标签）
+const RAW_CHUNKS = [
+  {
+    id: "C-01",
+    section: "NovaSafe Manual p.12 — Hardware Overview (NS-201A)",
+    covers: ["NS-201A"],
+    primaryModel: "NS-201A",
+    text: "NovaSafe Series Spec: NS-201A residential smoke gateway uses 12V DC adapter input with internal backup battery (3.7V Li-ion), Wi-Fi 2.4GHz only, max 16 wireless smoke nodes. Note: wiring voltage differs by edition (供电电压因版本而异). For commercial RS485 bus wiring see next page table row B."
+  },
+  {
+    id: "C-02",
+    section: "NovaSafe Manual p.13 — Electrical Table (cut across page)",
+    covers: ["NS-201B", "NS-300Pro"],
+    primaryModel: "NS-300Pro",
+    text: "Electrical input table (continued from p.12): ... 24V DC regulated input (allowable 20-28V DC) on terminal +/- for commercial gateway, peak current 1.2A. NS-300Pro industrial dual-loop controller 主电和备电规格: AC 100-240V mains plus 24V DC backup battery pack (IP54 cabinet). Do NOT mix adapter supplies across series."
+  },
+  {
+    id: "C-03",
+    section: "NovaSafe Manual p.14 — Ordering Part Numbers (mixed table)",
+    covers: ["NS-201A", "NS-201B", "NS-300Pro"],
+    primaryModel: "NS-201A",
+    text: "Ordering Appendix (订货料号对照表): NS-201A residential edition (PN-201A-01, white ABS housing); Commercial RS485 gateway (PN-201B-02, DIN-rail metal mount); Industrial dual-loop controller (PN-300P-05, IP54 cabinet). Always verify ordering part number suffix before dispatch."
+  },
+  {
+    id: "C-04",
+    section: "NovaSafe Manual p.19 — RS485 Communication Notes",
+    covers: ["NS-201B"],
+    primaryModel: "NS-201B",
+    text: "NS-201B RS485 terminal A/B wiring uses shielded twisted pair, default baud rate (默认波特率) 9600 bps, 8N1. If bus device shows offline, check termination resistor (120 ohm) at end of loop and verify unique slave address ID."
+  },
+  {
+    id: "C-05",
+    section: "NovaSafe Manual p.24 — LED Status & Panel Reset",
+    covers: ["NS-201A", "NS-201B", "NS-300Pro"],
+    primaryModel: "NS-201B",
+    text: "Indicator patterns across gateway series: Slow green blink = normal heartbeat. Fast amber blink (指示灯快闪琥珀色) = communication timeout or low battery warning. Solid red LED = active alarm. Press Silence/Reset button 2 sec to clear buzzer; long press 10 sec restores factory defaults."
+  },
+  {
+    id: "C-06",
+    section: "NovaSafe Manual p.29 — Maintenance & False Alarm Care",
+    covers: ["NS-201A"],
+    primaryModel: "NS-201A",
+    text: "Routine care for NS-201A optical smoke nodes: Dust accumulation inside optical chamber may trigger false smoke alarm events in kitchens or renovation sites. Use dry soft brush or clean compressed air every 6 months. Ambient humidity <93% RH non-condensing."
+  },
+  {
+    id: "C-07",
+    section: "NovaSafe Manual p.34 — Relay Output & Industrial Reset",
+    covers: ["NS-300Pro", "NS-201B"],
+    primaryModel: "NS-300Pro",
+    text: "Alarm output section (split): Dry contact relay rated 30V DC / 2A. After alarm clearance on controller menu, navigate to [Maintenance] -> [Latch Reset] -> enter admin PIN (default 4321) to release alarm relay. For commercial gateway auto-reset occurs 30 sec after smoke node clears."
+  },
+  {
+    id: "C-08",
+    section: "NovaSafe Manual p.38 — Cloud Pairing & Firewall Port",
+    covers: ["NS-201B"],
+    primaryModel: "NS-201B",
+    text: "NS-201B cloud pairing: Scan QR code via app to bind device. If pairing fails, verify customer router firewall allows outbound TCP port 8883 (TLS) and NTP time sync."
+  }
+];
+
+// 2. 结构化双语 QA 知识库（12 条，颗粒度清晰、绑定型号与料号）
+let QA_BASE = [
+  {
+    id: "QA-01",
+    model: "NS-201A",
+    partNo: "PN-201A-01",
+    category: "接线供电",
+    enQ: "What is the power supply / wiring voltage of NS-201A?",
+    zhQ: "NS-201A 的供电电压是多少？怎么接线？",
+    synonyms: ["供电", "电压", "电源", "接线", "适配器", "power", "voltage", "wiring", "supply", "adapter", "12v"],
+    enA: "NS-201A (Residential Smoke Gateway) requires a 12V DC regulated power adapter and includes a built-in 3.7V Li-ion backup battery. Do not connect 24V DC industrial supplies directly.",
+    zhA: "NS-201A（家用烟感网关）采用 12V DC 稳压电源适配器供电，内置 3.7V 锂电池作为断电备电。切勿直接接入 24V DC 电源。",
+    sourceRef: "Manual v2.1 §2.1 (p.12)"
+  },
+  {
+    id: "QA-02",
+    model: "NS-201B",
+    partNo: "PN-201B-02",
+    category: "接线供电",
+    enQ: "What is the power supply / wiring voltage of NS-201B?",
+    zhQ: "NS-201B 的供电电压是多少？",
+    synonyms: ["供电", "电压", "电源", "接线", "power", "voltage", "wiring", "supply", "24v", "terminal"],
+    enA: "NS-201B (Commercial RS485 Gateway) requires 24V DC regulated input (allowable range: 20-28V DC) on terminal +/-, with 1.2A peak current.",
+    zhA: "NS-201B（商用 RS485 网关）需在端子 +/- 接入 24V DC 稳压电源（允许范围 20–28V DC），峰值电流 1.2A。",
+    sourceRef: "Manual v2.1 §2.2 (p.13)"
+  },
+  {
+    id: "QA-03",
+    model: "NS-300Pro",
+    partNo: "PN-300P-05",
+    category: "接线供电",
+    enQ: "What is the power input specification of NS-300Pro?",
+    zhQ: "NS-300Pro 的主电与备电规格是什么？",
+    synonyms: ["供电", "电压", "主电", "备电", "电源", "power", "input", "ac", "battery", "voltage"],
+    enA: "NS-300Pro (Industrial Dual-Loop Controller) uses AC 100-240V mains power with a dedicated 24V DC backup battery pack inside its IP54 cabinet.",
+    zhA: "NS-300Pro（工业双回路控制器）主电支持 AC 100–240V 宽压市电，并在 IP54 机箱内配备 24V DC 备用电池组。",
+    sourceRef: "Manual v2.1 §2.3 (p.13)"
+  },
+  {
+    id: "QA-04",
+    model: "NS-201A",
+    partNo: "PN-201A-01",
+    category: "料号选型",
+    enQ: "What is the ordering part number of NS-201A?",
+    zhQ: "NS-201A 的订货料号是什么？",
+    synonyms: ["料号", "编码", "型号", "订货", "选型", "part", "number", "code", "ordering", "pn"],
+    enA: "Ordering Part No. for NS-201A (white ABS residential housing, EU/APAC) is PN-201A-01.",
+    zhA: "NS-201A（家用白色 ABS 外壳，欧亚版）的订货料号为 PN-201A-01。",
+    sourceRef: "Appendix A §1 (p.14)"
+  },
+  {
+    id: "QA-05",
+    model: "NS-201B",
+    partNo: "PN-201B-02",
+    category: "料号选型",
+    enQ: "What is the ordering part number of NS-201B?",
+    zhQ: "NS-201B 的料号是多少？",
+    synonyms: ["料号", "编码", "型号", "订货", "选型", "part", "number", "code", "ordering", "pn"],
+    enA: "Ordering Part No. for NS-201B (DIN-rail metal commercial gateway) is PN-201B-02.",
+    zhA: "NS-201B（商用导轨式金属外壳网关）的订货料号为 PN-201B-02。",
+    sourceRef: "Appendix A §2 (p.14)"
+  },
+  {
+    id: "QA-06",
+    model: "NS-300Pro",
+    partNo: "PN-300P-05",
+    category: "料号选型",
+    enQ: "What is the ordering part number of NS-300Pro?",
+    zhQ: "NS-300Pro 工业控制器的料号是什么？",
+    synonyms: ["料号", "编码", "型号", "订货", "选型", "part", "number", "code", "ordering", "pn"],
+    enA: "Ordering Part No. for NS-300Pro (IP54 industrial dual-loop alarm controller) is PN-300P-05.",
+    zhA: "NS-300Pro（IP54 防护工业双回路报警控制器）的订货料号为 PN-300P-05。",
+    sourceRef: "Appendix A §3 (p.14)"
+  },
+  {
+    id: "QA-07",
+    model: "NS-201B",
+    partNo: "PN-201B-02",
+    category: "规格参数",
+    enQ: "What is the default RS485 baud rate and wiring spec on NS-201B?",
+    zhQ: "NS-201B 的 RS485 默认波特率和线缆要求是什么？",
+    synonyms: ["波特率", "串口", "485", "接线", "baud", "rate", "rs485", "twisted", "8n1", "9600"],
+    enA: "NS-201B RS485 A/B uses shielded twisted pair cable. Default serial parameters are 9600 bps, 8N1 (8 data bits, no parity, 1 stop bit).",
+    zhA: "NS-201B 的 RS485 A/B 端子建议使用屏蔽双绞线，默认串口参数为 9600 bps、8N1（8 数据位、无校验、1 停止位）。",
+    sourceRef: "Manual v2.1 §4.1 (p.19)"
+  },
+  {
+    id: "QA-08",
+    model: "NS-300Pro",
+    partNo: "PN-300P-05",
+    category: "故障排查",
+    enQ: "How to troubleshoot RS485 bus offline on NS-300Pro?",
+    zhQ: "NS-300Pro 的 RS485 总线离线怎么排查？",
+    synonyms: ["离线", "掉线", "故障", "排查", "485", "总线", "offline", "rs485", "troubleshooting", "resistor", "120", "slave"],
+    enA: "1) Verify A/B polarity and shielded twisted-pair continuity; 2) Confirm a 120-ohm termination resistor is installed at the end of the loop; 3) Check that each slave device has a unique address ID and matches 9600 bps 8N1.",
+    zhA: "1）核对 A/B 线序未反接及屏蔽双绞线通断；2）确认总线末端已加装 120Ω 终端电阻；3）检查各从机地址 ID 唯一且波特率同为 9600 bps、8N1。",
+    sourceRef: "Manual v2.1 §4.3 (p.19)"
+  },
+  {
+    id: "QA-09",
+    model: "NS-300Pro",
+    partNo: "PN-300P-05",
+    category: "操作维护",
+    enQ: "How to reset the alarm relay on NS-300Pro?",
+    zhQ: "NS-300Pro 报警继电器怎么复位？",
+    synonyms: ["复位", "继电器", "报警", "解除", "重置", "reset", "relay", "alarm", "latch", "pin", "4321"],
+    enA: "After clearing the physical alarm cause, open the controller menu: [Maintenance] -> [Latch Reset], then enter admin PIN (default: 4321) to release the latched 30V DC/2A alarm relay.",
+    zhA: "确认现场报警源已解除后，在控制器菜单依次进入【维护】→【锁存复位】，输入管理员密码（默认 4321）即可释放报警继电器（30V DC / 2A 干接点）。",
+    sourceRef: "Manual v2.1 §6.2 (p.34)"
+  },
+  {
+    id: "QA-10",
+    model: "NS-201A",
+    partNo: "PN-201A-01",
+    category: "操作维护",
+    enQ: "How to factory reset NS-201A and what do the LED colors mean?",
+    zhQ: "NS-201A 怎么恢复出厂设置？指示灯快闪琥珀色代表什么？",
+    synonyms: ["恢复出厂", "重置", "指示灯", "琥珀", "黄灯", "绿灯", "factory", "reset", "led", "amber", "blink", "default"],
+    enA: "Long-press the panel Silence/Reset button for 10 seconds to restore factory defaults (a 2-second press only silences the buzzer). Fast amber blink indicates communication timeout or low backup battery.",
+    zhA: "长按面板静音/复位键 10 秒可恢复出厂设置（短按 2 秒仅消音）。指示灯快闪琥珀色代表通信超时或内置备电低电量告警。",
+    sourceRef: "Manual v2.1 §5.1 (p.24)"
+  },
+  {
+    id: "QA-11",
+    model: "NS-201A",
+    partNo: "PN-201A-01",
+    category: "故障排查",
+    enQ: "How to troubleshoot frequent false smoke alarms?",
+    zhQ: "烟感误报怎么排查和处理？",
+    synonyms: ["误报", "烟感", "灰尘", "清洁", "油烟", "排查", "false", "alarm", "smoke", "dust", "clean", "humidity"],
+    enA: "1) Check if dust, steam, or renovation debris entered the optical chamber; 2) Clean vents gently with a dry soft brush or clean compressed air (no chemical sprays); 3) Verify ambient humidity stays below 93% RH non-condensing and keep distance from kitchen exhaust.",
+    zhA: "1）排查是否位于厨房油烟、水汽或装修扬尘附近；2）每 6 个月用干软刷或洁净压缩空气轻吹进烟孔，切勿喷洒化学溶剂；3）确认环境湿度低于 93% RH（无凝露）。",
+    sourceRef: "Manual v2.1 §5.4 (p.29)"
+  },
+  {
+    id: "QA-12",
+    model: "NS-201B",
+    partNo: "PN-201B-02",
+    category: "故障排查",
+    enQ: "Why does NS-201B fail to pair or connect to the cloud server?",
+    zhQ: "NS-201B 无法绑定或连不上云端服务器怎么办？",
+    synonyms: ["绑定", "云端", "连不上", "防火墙", "端口", "配网", "升级", "cloud", "pair", "pairing", "connect", "firewall", "8883", "ntp", "port"],
+    enA: "1) Verify the router firewall allows outbound TCP port 8883 (TLS); 2) Confirm NTP time synchronization is enabled so TLS certificates validate; 3) Ensure firmware (.bin) matches the NS-201B series prefix before retrying QR binding.",
+    zhA: "1）检查客户路由器防火墙是否放行出站 TCP 8883（TLS）端口；2）确认设备已开启 NTP 时间同步（避免 TLS 证书校验失败）；3）核对固件包（.bin）与 NS-201B 型号前缀匹配后再扫码绑定。",
+    sourceRef: "Manual v2.1 §7.2 (p.38)"
+  }
+];
+
+// 3. 12 组中英双语自动化评测集
+const EVAL_CASES = [
+  { id: 1, q: "NS-201B 供电电压是多少？", targetId: "QA-02", expectedModel: "NS-201B", note: "中文型号精确参数" },
+  { id: 2, q: "NS-201A wiring voltage", targetId: "QA-01", expectedModel: "NS-201A", note: "英文接线电压" },
+  { id: 3, q: "NS-300Pro 主电和备电规格", targetId: "QA-03", expectedModel: "NS-300Pro", note: "工业宽压供电" },
+  { id: 4, q: "NS-201B 料号是多少", targetId: "QA-05", expectedModel: "NS-201B", note: "高频中文查料号" },
+  { id: 5, q: "what is the ordering part number of NS-300Pro", targetId: "QA-06", expectedModel: "NS-300Pro", note: "英文查订货料号" },
+  { id: 6, q: "NS-201B RS485 默认波特率是多少", targetId: "QA-07", expectedModel: "NS-201B", note: "串口参数查询" },
+  { id: 7, q: "NS-300Pro RS485 offline troubleshooting", targetId: "QA-08", expectedModel: "NS-300Pro", note: "英文总线离线排查" },
+  { id: 8, q: "how to reset alarm relay on NS-300Pro", targetId: "QA-09", expectedModel: "NS-300Pro", note: "英文继电器复位" },
+  { id: 9, q: "NS-201A 指示灯快闪琥珀色怎么回事", targetId: "QA-10", expectedModel: "NS-201A", note: "中文告警灯态" },
+  { id: 10, q: "烟感误报怎么排查", targetId: "QA-11", expectedModel: "NS-201A", note: "无型号口语排查" },
+  { id: 11, q: "NS-201B 连不上云端，防火墙开哪个端口？", targetId: "QA-12", expectedModel: "NS-201B", note: "中文配网排障" },
+  { id: 12, q: "NS-201A part number", targetId: "QA-04", expectedModel: "NS-201A", note: "英文短查询料号" }
+];
+
+const MODEL_PATTERNS = ["NS-300Pro", "NS-201B", "NS-201A"];
+
+function tokenize(str) {
+  const s = (str || "").toLowerCase();
+  const enTokens = s.match(/[a-z0-9\-]+/g) || [];
+  const zhClean = s.replace(/[a-z0-9\-\s\p{P}\p{S}]/gu, "");
+  const zhBigrams = [];
+  for (let i = 0; i < zhClean.length - 1; i++) {
+    zhBigrams.push(zhClean.slice(i, i + 2));
+  }
+  return Array.from(new Set([...enTokens, ...zhBigrams]));
+}
+
+function extractModels(str) {
+  const upper = (str || "").toUpperCase();
+  return MODEL_PATTERNS.filter((m) => upper.includes(m.toUpperCase()));
+}
+
+// 基线：原始手册粗切分检索（仅做纯词面重叠，无型号加权、无中英同义映射）
+function searchRawChunks(query) {
+  const tokens = tokenize(query);
+  const scored = RAW_CHUNKS.map((chunk) => {
+    const hay = chunk.text.toLowerCase();
+    let score = 0;
+    const hits = [];
+    for (const tk of tokens) {
+      if (tk.length >= 2 && hay.includes(tk)) {
+        score += tk.length >= 4 ? 2 : 1;
+        hits.push(tk);
+      }
+    }
+    return { ...chunk, score, hits };
+  }).sort((a, b) => b.score - a.score);
+  return scored;
+}
+
+// 优化：结构化双语 QA 检索（型号/料号精确加权 + 中英同义词扩展 + 字段权重）
+function searchStructuredQA(query) {
+  const qLower = (query || "").toLowerCase();
+  const qModels = extractModels(query);
+  const tokens = tokenize(query);
+
+  const scored = QA_BASE.map((item) => {
+    let score = 0;
+    const reasons = [];
+
+    // 1. 型号精确加权 / 错型号惩罚
+    if (qModels.length > 0) {
+      if (qModels.includes(item.model)) {
+        score += 18;
+        reasons.push(`型号精确命中(${item.model})`);
+      } else {
+        score -= 10;
+      }
+    }
+
+    // 2. 料号精确匹配
+    if (qLower.includes(item.partNo.toLowerCase())) {
+      score += 20;
+      reasons.push(`料号命中(${item.partNo})`);
+    }
+
+    // 3. 中英同义词扩展匹配
+    const synHits = [];
+    for (const syn of item.synonyms || []) {
+      const s = syn.trim().toLowerCase();
+      if (s && qLower.includes(s)) {
+        score += s.length >= 3 ? 5 : 4;
+        synHits.push(syn);
+      }
+    }
+    if (synHits.length > 0) {
+      reasons.push(`同义词(${synHits.slice(0, 4).join("/")})`);
+    }
+
+    // 4. 双语标准问法字段加权
+    const qText = `${item.zhQ} ${item.enQ}`.toLowerCase();
+    let qFieldHits = 0;
+    for (const tk of tokens) {
+      if (tk.length >= 2 && !MODEL_PATTERNS.some((m) => m.toLowerCase() === tk) && qText.includes(tk)) {
+        score += 2.5;
+        qFieldHits++;
+      }
+    }
+    if (qFieldHits > 0) {
+      reasons.push(`标准问法词面×${qFieldHits}`);
+    }
+
+    // 5. 答案文本兜底匹配
+    const aText = `${item.zhA} ${item.enA}`.toLowerCase();
+    for (const tk of tokens) {
+      if (tk.length >= 2 && aText.includes(tk)) {
+        score += 0.6;
+      }
+    }
+
+    return { ...item, score: Number(score.toFixed(1)), reasons };
+  }).sort((a, b) => b.score - a.score);
+
+  return scored;
+}
+
+// 粗切分是否算“准确命中”：需主型号一致且包含目标核心答案线索
+const EXPECTED_CHUNK_HINTS = {
+  "QA-01": { chunkId: "C-01", mustContain: "12V DC" },
+  "QA-02": { chunkId: "C-02", mustContain: "24V DC" },
+  "QA-03": { chunkId: "C-02", mustContain: "AC 100-240V" },
+  "QA-04": { chunkId: "C-03", mustContain: "PN-201A-01" },
+  "QA-05": { chunkId: "C-03", mustContain: "PN-201B-02" },
+  "QA-06": { chunkId: "C-03", mustContain: "PN-300P-05" },
+  "QA-07": { chunkId: "C-04", mustContain: "9600 bps" },
+  "QA-08": { chunkId: "C-04", mustContain: "120 ohm" },
+  "QA-09": { chunkId: "C-07", mustContain: "4321" },
+  "QA-10": { chunkId: "C-05", mustContain: "amber blink" },
+  "QA-11": { chunkId: "C-06", mustContain: "optical chamber" },
+  "QA-12": { chunkId: "C-08", mustContain: "8883" }
+};
+
+function evaluateRawHit(tc, topChunk) {
+  if (!topChunk || topChunk.score <= 0) {
+    return { pass: false, mismatch: false, reason: "无有效召回" };
+  }
+  const spec = EXPECTED_CHUNK_HINTS[tc.targetId];
+  const hasAnswer = topChunk.text.includes(spec.mustContain);
+  const exactModelPrimary = topChunk.primaryModel === tc.expectedModel;
+  if (topChunk.id === spec.chunkId && hasAnswer && exactModelPrimary) {
+    return { pass: true, mismatch: false, reason: `命中 ${topChunk.id}` };
+  }
+  if (!exactModelPrimary) {
+    return {
+      pass: false,
+      mismatch: true,
+      reason: `误命中 ${topChunk.id}（主型号偏为 ${topChunk.primaryModel}，非 ${tc.expectedModel}）`
+    };
+  }
+  return {
+    pass: false,
+    mismatch: false,
+    reason: `误命中 ${topChunk.id}（缺少目标关键参数）`
+  };
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+// Render Compare Lab
+function runCompare(query) {
+  const q = (query || "").trim();
+  const rawBody = document.getElementById("rawBody");
+  const qaBody = document.getElementById("qaBody");
+  const rawBadge = document.getElementById("rawBadge");
+  const qaBadge = document.getElementById("qaBadge");
+
+  if (!q) {
+    rawBody.innerHTML = `<p style="color:var(--muted);">请输入问题后点击「对比检索」。</p>`;
+    qaBody.innerHTML = `<p style="color:var(--muted);">请输入问题后点击「对比检索」。</p>`;
+    return;
+  }
+
+  const qModels = extractModels(q);
+  const rawRes = searchRawChunks(q);
+  const qaRes = searchStructuredQA(q);
+
+  // Raw top-1
+  const rTop = rawRes[0];
+  if (!rTop || rTop.score <= 0) {
+    rawBadge.className = "tag tag-red";
+    rawBadge.textContent = "未命中";
+    rawBody.innerHTML = `<div class="alert-box danger">未匹配到任何英文原文切片（中文口语提问无法直接对接英文原始文档）。</div>`;
+  } else {
+    const modelMismatch = qModels.length > 0 && rTop.primaryModel !== qModels[0];
+    const multiMix = rTop.covers.length > 1;
+    if (modelMismatch) {
+      rawBadge.className = "tag tag-red";
+      rawBadge.textContent = "⚠️ 型号混淆风险";
+    } else if (multiMix) {
+      rawBadge.className = "tag tag-amber";
+      rawBadge.textContent = "多型号混杂切片";
+    } else {
+      rawBadge.className = "tag tag-slate";
+      rawBadge.textContent = `词面得分 ${rTop.score}`;
+    }
+
+    const warnHtml = modelMismatch
+      ? `<div class="alert-box danger"><strong>风险提示：</strong>提问型号为 <b>${escapeHtml(qModels[0])}</b>，但粗切分片段主语指向 <b>${escapeHtml(rTop.primaryModel)}</b>，直接喂给大模型极易张冠李戴！</div>`
+      : multiMix
+      ? `<div class="alert-box"><strong>风险提示：</strong>该切片同时粘连了 <b>${escapeHtml(rTop.covers.join(" / "))}</b> 的参数说明，上下文边界不清。</div>`
+      : `<div class="alert-box">纯词面重叠得分：${rTop.score}；缺乏明确中英标准答复与来源料号绑定。</div>`;
+
+    rawBody.innerHTML = `
+      <div class="meta-line">
+        <span class="tag tag-slate">${escapeHtml(rTop.id)}</span>
+        <span>${escapeHtml(rTop.section)}</span>
+        <span>得分：<b>${rTop.score}</b></span>
+      </div>
+      ${warnHtml}
+      <div class="chunk-text">${escapeHtml(rTop.text)}</div>
+      <div class="sub-title">次高切片（仅作参照）</div>
+      ${rawRes.slice(1, 3).map(c => `
+        <div class="mini-item">
+          <span><b>${escapeHtml(c.id)}</b> · ${escapeHtml(c.section)}</span>
+          <span class="tag tag-slate">得分 ${c.score}</span>
+        </div>
+      `).join("")}
+      <div class="reason-line">命中词元：${escapeHtml(rTop.hits.join("、") || "无")}（无型号精确加权、无中英同义词映射）</div>
+    `;
+  }
+
+  // Structured QA top-1
+  const qTop = qaRes[0];
+  if (!qTop || qTop.score <= 0) {
+    qaBadge.className = "tag tag-amber";
+    qaBadge.textContent = "待补充语料";
+    qaBody.innerHTML = `<div class="alert-box">知识库暂未覆盖该问题，可切到「2. 结构化知识库维护」一键新增并即时验证。</div>`;
+  } else {
+    qaBadge.className = "tag tag-green";
+    qaBadge.textContent = `✓ 精准匹配（得分 ${qTop.score}）`;
+    qaBody.innerHTML = `
+      <div class="meta-line">
+        <span class="tag tag-blue">${escapeHtml(qTop.id)}</span>
+        <span class="tag tag-green">${escapeHtml(qTop.model)}</span>
+        <span class="tag tag-slate">料号：${escapeHtml(qTop.partNo)}</span>
+        <span class="tag tag-slate">${escapeHtml(qTop.category)}</span>
+      </div>
+      <div class="alert-box ok"><strong>标准中文问法：</strong>${escapeHtml(qTop.zhQ)}<br/><strong>Canonical EN：</strong>${escapeHtml(qTop.enQ)}</div>
+      <div class="answer-block">
+        <div class="lang-label">中文标准回复</div>
+        <div>${escapeHtml(qTop.zhA)}</div>
+      </div>
+      <div class="answer-block en">
+        <div class="lang-label">English Standard Answer</div>
+        <div>${escapeHtml(qTop.enA)}</div>
+      </div>
+      <div class="sub-title">候选次优条（可用于人工复核）</div>
+      ${qaRes.slice(1, 3).map(x => `
+        <div class="mini-item">
+          <span><b>${escapeHtml(x.id)}</b> [${escapeHtml(x.model)}] ${escapeHtml(x.zhQ)}</span>
+          <span class="tag tag-slate">得分 ${x.score}</span>
+        </div>
+      `).join("")}
+      <div class="reason-line">出处：${escapeHtml(qTop.sourceRef)} ｜ 召回依据：${escapeHtml(qTop.reasons.join(" + ") || "文本相似")}</div>
+    `;
+  }
+}
+
+// Render Knowledge Base Table
+function renderKB() {
+  const modelVal = document.getElementById("modelFilter").value;
+  const kw = document.getElementById("kbSearch").value.trim().toLowerCase();
+  const list = QA_BASE.filter((item) => {
+    if (modelVal !== "ALL" && item.model !== modelVal) return false;
+    if (!kw) return true;
+    return (
+      item.id.toLowerCase().includes(kw) ||
+      item.model.toLowerCase().includes(kw) ||
+      item.partNo.toLowerCase().includes(kw) ||
+      item.zhQ.toLowerCase().includes(kw) ||
+      item.enQ.toLowerCase().includes(kw) ||
+      item.zhA.toLowerCase().includes(kw) ||
+      item.synonyms.join(",").toLowerCase().includes(kw)
+    );
+  });
+
+  document.getElementById("kbCount").textContent = `当前 ${list.length} / 共 ${QA_BASE.length} 条`;
+  const tbody = document.getElementById("kbTableBody");
+  tbody.innerHTML = list.map((item) => `
+    <tr>
+      <td><span class="tag tag-blue">${escapeHtml(item.id)}</span></td>
+      <td><b>${escapeHtml(item.model)}</b><br/><span style="color:var(--muted); font-size:11.8px;">${escapeHtml(item.partNo)}</span></td>
+      <td><span class="tag tag-slate">${escapeHtml(item.category)}</span></td>
+      <td><b>${escapeHtml(item.zhQ)}</b><br/><span style="color:var(--muted); font-size:11.8px;">${escapeHtml(item.enQ)}</span></td>
+      <td>${escapeHtml(item.zhA.slice(0, 82))}${item.zhA.length > 82 ? "..." : ""}<br/><span style="color:var(--muted); font-size:11.6px;">同义词：${escapeHtml(item.synonyms.slice(0, 6).join(", "))}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openEditModal('${escapeHtml(item.id)}')">编辑/纠偏</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+// Render 12-case Eval Dashboard
+function renderEval() {
+  let rawPass = 0;
+  let qaPass = 0;
+  let rawMismatch = 0;
+  let qaMismatch = 0;
+
+  const rowsHtml = EVAL_CASES.map((tc) => {
+    const rawTop = searchRawChunks(tc.q)[0];
+    const qaTop = searchStructuredQA(tc.q)[0];
+
+    const rEval = evaluateRawHit(tc, rawTop);
+    if (rEval.pass) rawPass++;
+    if (rEval.mismatch) rawMismatch++;
+
+    const qPass = Boolean(qaTop && qaTop.id === tc.targetId && qaTop.model === tc.expectedModel);
+    const qMis = Boolean(qaTop && qaTop.model !== tc.expectedModel);
+    if (qPass) qaPass++;
+    if (qMis) qaMismatch++;
+
+    return `
+      <tr>
+        <td><b>${tc.id}</b></td>
+        <td><b>${escapeHtml(tc.q)}</b><br/><span style="color:var(--muted); font-size:11.5px;">${escapeHtml(tc.note)}</span></td>
+        <td><span class="tag tag-blue">${escapeHtml(tc.expectedModel)}</span><br/><span style="color:var(--muted); font-size:11.5px;">${escapeHtml(tc.targetId)}</span></td>
+        <td>
+          ${rEval.pass ? '<span class="tag tag-green">✓ 命中</span>' : '<span class="tag tag-red">✗ 未精准命中</span>'}
+          <br/><span style="color:var(--muted); font-size:11.5px;">${escapeHtml(rEval.reason)}</span>
+        </td>
+        <td>
+          ${qPass ? '<span class="tag tag-green">✓ 精准命中</span>' : '<span class="tag tag-red">✗ 未命中</span>'}
+          <br/><span style="color:var(--muted); font-size:11.5px;">${escapeHtml(qaTop ? `${qaTop.id} (${qaTop.model}) · ${qaTop.score}分` : "无")}</span>
+        </td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="jumpToCompare(${tc.id})">去对比页复现</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const total = EVAL_CASES.length;
+  const rawPct = Math.round((rawPass / total) * 100);
+  const qaPct = Math.round((qaPass / total) * 100);
+
+  document.getElementById("kpiTotal").textContent = total;
+  document.getElementById("kpiRawAcc").textContent = `${rawPct}%`;
+  document.getElementById("kpiRawSub").textContent = `${rawPass} / ${total} 题准确命中（跨型号混淆 ${rawMismatch} 题）`;
+  document.getElementById("kpiQaAcc").textContent = `${qaPct}%`;
+  document.getElementById("kpiQaSub").textContent = `${qaPass} / ${total} 题准确命中（跨型号混淆 ${qaMismatch} 题）`;
+  document.getElementById("kpiMismatch").textContent = `${rawMismatch} → ${qaMismatch}`;
+  document.getElementById("kpiMismatchSub").textContent = `命中率净提升 +${qaPct - rawPct} 个百分点`;
+
+  document.getElementById("rawBar").style.width = `${rawPct}%`;
+  document.getElementById("rawBarText").textContent = `${rawPct}%`;
+  document.getElementById("qaBar").style.width = `${qaPct}%`;
+  document.getElementById("qaBarText").textContent = `${qaPct}%`;
+  document.getElementById("evalTableBody").innerHTML = rowsHtml;
+}
+
+window.jumpToCompare = function (caseId) {
+  const tc = EVAL_CASES.find((c) => c.id === caseId);
+  if (!tc) return;
+  switchTab("compare");
+  document.getElementById("queryInput").value = tc.q;
+  runCompare(tc.q);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+// Modal handlers
+function openModal(item) {
+  document.getElementById("modalTitle").textContent = item ? `编辑 / 纠偏 ${item.id}` : "新增 QA 条目";
+  document.getElementById("editId").value = item ? item.id : "";
+  document.getElementById("fModel").value = item ? item.model : "NS-201B";
+  document.getElementById("fPartNo").value = item ? item.partNo : "";
+  document.getElementById("fCategory").value = item ? item.category : "规格参数";
+  document.getElementById("fSource").value = item ? item.sourceRef : "";
+  document.getElementById("fZhQ").value = item ? item.zhQ : "";
+  document.getElementById("fEnQ").value = item ? item.enQ : "";
+  document.getElementById("fSynonyms").value = item ? item.synonyms.join(", ") : "";
+  document.getElementById("fZhA").value = item ? item.zhA : "";
+  document.getElementById("fEnA").value = item ? item.enA : "";
+  document.getElementById("qaModal").classList.add("open");
+}
+
+window.openEditModal = function (id) {
+  const item = QA_BASE.find((x) => x.id === id);
+  if (item) openModal(item);
+};
+
+function closeModal() {
+  document.getElementById("qaModal").classList.remove("open");
+}
+
+function saveQa() {
+  const id = document.getElementById("editId").value.trim();
+  const payload = {
+    id: id || `QA-${String(QA_BASE.length + 1).padStart(2, "0")}`,
+    model: document.getElementById("fModel").value,
+    partNo: document.getElementById("fPartNo").value.trim() || "TBD",
+    category: document.getElementById("fCategory").value,
+    sourceRef: document.getElementById("fSource").value.trim() || "Manual Draft",
+    zhQ: document.getElementById("fZhQ").value.trim(),
+    enQ: document.getElementById("fEnQ").value.trim(),
+    synonyms: document.getElementById("fSynonyms").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+    zhA: document.getElementById("fZhA").value.trim(),
+    enA: document.getElementById("fEnA").value.trim()
+  };
+
+  if (!payload.zhQ || !payload.zhA) {
+    alert("请至少填写中文标准问法与中文标准答案。");
+    return;
+  }
+
+  if (id) {
+    const idx = QA_BASE.findIndex((x) => x.id === id);
+    if (idx >= 0) QA_BASE[idx] = payload;
+    showToast(`已更新 ${payload.id} 并刷新评测`);
+  } else {
+    QA_BASE.push(payload);
+    showToast(`已新增 ${payload.id} 并刷新评测`);
+  }
+
+  closeModal();
+  renderKB();
+  renderEval();
+  runCompare(document.getElementById("queryInput").value);
+}
+
+// Exporters
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportMarkdown() {
+  const lines = [
+    "# NovaSafe 智能消防网关 · 双语 FAQ 知识库（脱敏演示导出）",
+    "",
+    `> 共 ${QA_BASE.length} 条结构化问答条目`,
+    ""
+  ];
+  for (const x of QA_BASE) {
+    lines.push(`## ${x.id} · ${x.model}（${x.partNo}）· ${x.category}`);
+    lines.push(`- **中文问法**：${x.zhQ}`);
+    lines.push(`- **English Question**：${x.enQ}`);
+    lines.push(`- **中文答复**：${x.zhA}`);
+    lines.push(`- **English Answer**：${x.enA}`);
+    lines.push(`- **同义词**：${x.synonyms.join(", ")}`);
+    lines.push(`- **出处**：${x.sourceRef}`);
+    lines.push("");
+  }
+  downloadFile("bilingual_faq.md", lines.join("\n"), "text/markdown;charset=utf-8");
+  showToast("已导出 bilingual_faq.md");
+}
+
+function exportJson() {
+  downloadFile("qa_knowledge_base.json", JSON.stringify(QA_BASE, null, 2), "application/json;charset=utf-8");
+  showToast("已导出 qa_knowledge_base.json");
+}
+
+// Tab switching
+function switchTab(tabKey) {
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabKey));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabKey}`));
+}
+
+// Init
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+document.getElementById("searchBtn").addEventListener("click", () => {
+  runCompare(document.getElementById("queryInput").value);
+});
+document.getElementById("queryInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") runCompare(e.target.value);
+});
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const q = chip.dataset.q;
+    document.getElementById("queryInput").value = q;
+    runCompare(q);
+  });
+});
+document.getElementById("modelFilter").addEventListener("change", renderKB);
+document.getElementById("kbSearch").addEventListener("input", renderKB);
+document.getElementById("addQaBtn").addEventListener("click", () => openModal(null));
+document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+document.getElementById("saveQaBtn").addEventListener("click", saveQa);
+document.getElementById("exportMdBtn").addEventListener("click", exportMarkdown);
+document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+document.getElementById("rerunEvalBtn").addEventListener("click", () => {
+  renderEval();
+  showToast("已重新运行 12 题评测");
+});
+
+// First paint
+runCompare(document.getElementById("queryInput").value);
+renderKB();
+renderEval();
+</script>
+</body>
+</html>
